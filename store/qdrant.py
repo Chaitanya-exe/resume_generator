@@ -1,0 +1,91 @@
+from qdrant_client import QdrantClient
+from qdrant_client.http import models
+from embeddings.embed import embed_docs, chunk_text, create_hash
+import uuid
+
+client = QdrantClient(host="localhost", port=6333)
+
+def setup_db():
+
+    if "info_bank" not in [c.name for c in client.get_collections().collections]:
+        client.create_collection(
+            "info_bank",
+            vectors_config=models.VectorParams(
+                size=768,
+                distance=models.Distance.COSINE
+            )
+        )
+        print(f"✅ Created collection 'info_bank'")
+    else:
+        print("ℹ️ collection 'info_bank' already exists")
+
+def store_info(type: str, content:str , metadata: str=None):
+    """
+    stores one unit of information to the database (skill/project/experience etc...)
+    """
+    if not type or not content:
+        raise ValueError("Record must have a type and content")
+    # hash neccessary to keep records unique
+    content_hash = create_hash(content)
+
+    # Duplication check
+    existing = client.scroll(
+        collection_name="info_bank",
+        scroll_filter=models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="content_hash",
+                    match=models.MatchValue(value=content_hash)
+                )
+            ]
+        ),
+        limit=1
+    )
+
+    if existing[0]:
+        print("Record already exists, skipping...")
+        return
+    
+    # Store the data if not duplicate
+    print(content)
+    embeddings = embed_docs(content)
+    client.upsert(
+        collection_name="info_bank",
+        points=[
+            models.PointStruct(
+                id=str(uuid.uuid4()),
+                vector=embeddings,
+                payload={
+                    "type": type,
+                    "content": content,
+                    "metadata": metadata or {},
+                    "content_hash" : content_hash
+                }
+            )
+        ]
+    )
+
+    print(f"✅ Record stored in database")
+
+def fetch_relevant_info(query: str, top_k:int = 0):
+    embed_query = embed_docs(query)
+
+    if not embed_query:
+        raise ValueError("embeddings failed - empty vector")
+    
+    search_results = client.search(
+        collection_name="info_bank",
+        query_vector=embed_query,
+    )
+
+    results = []
+
+    for res in search_results:
+        results.append({
+            "score" : res.score,
+            "type" : res.payload.get("type"),
+            "content" : res.payload.get("content"),
+            "metadata" : res.payload.get("metadata")
+        })
+
+    return results
