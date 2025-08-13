@@ -19,14 +19,20 @@ def setup_db():
     else:
         print("ℹ️ collection 'info_bank' already exists")
 
-def store_info(type: str, content:str , metadata: str=None):
+def store_info(type: str, content:str , metadata: dict=None):
     """
     stores one unit of information to the database (skill/project/experience etc...)
     """
     if not type or not content:
         raise ValueError("Record must have a type and content")
+    
+    combined = content
+    if metadata:
+        metadata_str = " ".join(f"{k}:{v}" for k, v in metadata.items())
+        combined += " " + metadata_str
+
     # hash neccessary to keep records unique
-    content_hash = create_hash(content)
+    content_hash = create_hash(combined)
 
     # Duplication check
     existing = client.scroll(
@@ -48,7 +54,7 @@ def store_info(type: str, content:str , metadata: str=None):
     
     # Store the data if not duplicate
     print(content)
-    embeddings = embed_docs(content)
+    embeddings = embed_docs(combined)
     client.upsert(
         collection_name="info_bank",
         points=[
