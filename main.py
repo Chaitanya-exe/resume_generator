@@ -28,14 +28,16 @@ def main():
     Frontend development experience is a plus, especially with frameworks such as Flutter (for mobile apps) and Next.js (for web apps)
     """
     structured_query = structured_output(job_desc)
+
+    print(structured_query)
   
 
-    relevant_info = fetch_relevant_info(structured_query)
+    # relevant_info = fetch_relevant_info(structured_query)
 
 
-    for item in relevant_info:
-        print(f"score: {item["score"]}\ntype: {item["type"]}\ncontent: {item["content"]}\nmetadata: {item["metadata"]}") 
-        print("\n\n")
+    # for item in relevant_info:
+    #     print(f"score: {item["score"]}\ntype: {item["type"]}\ncontent: {item["content"]}\nmetadata: {item["metadata"]}") 
+    #     print("\n\n")
       
 
 

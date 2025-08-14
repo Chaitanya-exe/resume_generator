@@ -2,6 +2,8 @@ from qdrant_client import QdrantClient
 from qdrant_client.http import models
 from embeddings.embed import embed_docs, chunk_text, create_hash
 import uuid
+from collections import defaultdict
+from typing import List, Dict
 
 client = QdrantClient(host="localhost", port=6333)
 
@@ -96,3 +98,5 @@ def fetch_relevant_info(query: str, top_k:int = 0):
         })
 
     return results
+
+def multi_entity_retrieval():
