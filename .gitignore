@@ -3,3 +3,4 @@ info.json
 qdrant_storage/
 .venv
 .DS_Store
+.env

@@ -82,6 +82,7 @@ def fetch_relevant_info(query: str, top_k:int = 0):
     search_results = client.search(
         collection_name="info_bank",
         query_vector=embed_query,
+        limit=30
     )
 
     results = []
