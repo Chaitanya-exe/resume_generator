@@ -1,4 +1,4 @@
-from store.qdrant import setup_db, store_info, fetch_relevant_info
+from store.qdrant import setup_db, store_info, fetch_relevant_info, multi_entity_retrieval
 import json
 from query_parser.engine import structured_output
 
@@ -29,9 +29,12 @@ def main():
     """
     structured_query = structured_output(job_desc)
 
-    print(structured_query)
-  
+    results = multi_entity_retrieval(structured_query)
 
+    for item in results:
+        print(item)
+        print("\n\n")
+    print(f"total results: {len(results)}")
     # relevant_info = fetch_relevant_info(structured_query)
 
 
