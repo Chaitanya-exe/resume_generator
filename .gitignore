@@ -4,3 +4,4 @@ qdrant_storage/
 .venv
 .DS_Store
 .env
+sample/

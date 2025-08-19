@@ -4,7 +4,7 @@ from query_parser.engine import StructuredOutput
 import os
 
 ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
-FILE = os.path.join(ROOT_PATH, "","sample" , "resume.pdf")
+FILE = os.path.join(ROOT_PATH, "sample", "resume2.pdf")
 
 def main():
     print("Hello from personalised-resume-generator!")
