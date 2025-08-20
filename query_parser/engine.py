@@ -2,6 +2,7 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 import pathlib
+import re
 import os
 
 load_dotenv()
@@ -14,7 +15,7 @@ class StructuredOutput:
         self.client = genai.Client(api_key=api_key)
         self.prompt = """
         Extract the professional information from this resume file.
-        Return only JSON in the following schema:
+        Return only JSON without markdown fences like ```json {...}``` in the following schema:
 
         {
             "personal_information" : { // an object containing personal info }
@@ -41,7 +42,16 @@ class StructuredOutput:
                     self.prompt
                 ]
             )
-
-            return response.text
+            clean_output = self.clean_json_text(response.text)
+            return clean_output
         except Exception as e:
             print(f"some error occured while parsing: {e}")
+            return None
+    
+    def clean_json_text(self, raw_text: str) -> str:
+        """
+        Cleans LLM responses by removing markdown code fences (```json ... ```).
+        """
+        # Remove triple backticks and optional 'json' hints
+        cleaned = re.sub(r"^```(?:json)?|```$", "", raw_text.strip(), flags=re.MULTILINE)
+        return cleaned.strip()
