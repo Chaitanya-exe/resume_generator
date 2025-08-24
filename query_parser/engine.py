@@ -1,5 +1,4 @@
-from google import genai
-from google.genai import types
+from google.genai import types, Client
 from dotenv import load_dotenv
 import pathlib
 import re
@@ -12,7 +11,7 @@ api_key = os.getenv('API_KEY')
 class StructuredOutput:
 
     def __init__(self):
-        self.client = genai.Client(api_key=api_key)
+        self.client = Client(api_key=api_key)
         self.prompt = """
         Extract the professional information from this resume file.
         Return only JSON without markdown fences like ```json {...}``` in the following schema:

@@ -9,4 +9,5 @@ dependencies = [
     "google-genai>=1.30.0",
     "qdrant-client>=1.15.1",
     "requests>=2.32.4",
+    "streamlit>=1.48.1",
 ]
